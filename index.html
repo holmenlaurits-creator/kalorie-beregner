@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e7e44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalorier">
+<title>Kalorie-beregner</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f5f7f6; color: #1f2a24;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px; line-height: 1.45;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+h1,h2 { margin: 0 0 .4em; font-weight: 650; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 64px; }
+.brand { display:flex; align-items:center; gap:10px; margin-bottom: 16px; }
+.brand .dot { width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg,#34a853,#1e7e44); flex:0 0 auto; }
+.brand h1 { font-size: 20px; margin: 0; }
+.brand small { display:block; color:#5d6b63; font-weight: 400; font-size: 12px; }
+.card { background:#fff; border:1px solid #e7ece9; border-radius:14px; padding:16px; margin-bottom:14px; }
+.card h2 { font-size:15px; }
+.muted { color:#5d6b63; font-size:13px; }
+label { display:block; font-size:12.5px; color:#48564e; margin:12px 0 4px; font-weight:550; }
+input, select {
+  width:100%; padding:11px 12px; border:1px solid #d3dbd6; border-radius:10px; font-size:16px;
+  background:#fff; color:#1f2a24; font-family:inherit;
+}
+.row { display:flex; gap:10px; }
+.row > * { flex:1; }
+button.btn {
+  border:0; border-radius:11px; padding:13px 14px; font-size:16px; font-weight:600;
+  background:#1e7e44; color:#fff; cursor:pointer; margin-top:16px; width:100%;
+}
+button.btn:active { opacity:.85; }
+.hidden { display:none; }
+.result { text-align:center; padding:6px 0 2px; }
+.result .big { font-size:44px; font-weight:700; color:#1e7e44; line-height:1.05; }
+.result .unit { font-size:15px; color:#5d6b63; font-weight:500; }
+.macros { display:flex; gap:10px; margin-top:16px; }
+.macros .m { flex:1; background:#f1f5f2; border-radius:11px; padding:11px 6px; text-align:center; }
+.macros .m b { display:block; font-size:20px; color:#1f2a24; }
+.macros .m span { font-size:11px; color:#5d6b63; }
+.breakdown { margin-top:14px; padding-top:12px; border-top:1px solid #eef1ef; font-size:13px; color:#48564e; }
+.warnbox { background:#fff8e6; border:1px solid #f2e4b8; color:#7a6410; border-radius:11px; padding:10px 12px; font-size:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="dot"></div>
+    <div><h1>Kalorie-beregner</h1><small>Dagligt behov · Team Danmark-model</small></div>
+  </div>
+
+  <div class="card">
+    <h2>Din profil</h2>
+    <div class="row">
+      <div><label>Køn</label><select id="pSex"><option value="m">Mand</option><option value="k">Kvinde</option></select></div>
+      <div><label>Alder</label><input type="number" inputmode="numeric" id="pAge"></div>
+    </div>
+    <div class="row">
+      <div><label>Højde (cm)</label><input type="number" inputmode="numeric" id="pH"></div>
+      <div><label>Vægt (kg)</label><input type="number" inputmode="decimal" step="0.1" id="pW"></div>
+    </div>
+    <label>Formål</label>
+    <select id="pDir">
+      <option value="tab" selected>Vægttab (−478 kcal)</option>
+      <option value="stabil">Vægtstabil (±0)</option>
+      <option value="oeg">Vægtøgning (+478 kcal)</option>
+    </select>
+    <label>Hverdagsaktivitet, når du ikke træner (PAL)</label>
+    <select id="pAct">
+      <option value="1.3" selected>Stillesiddende arbejde/studie + lidt aktivitet i fritiden</option>
+      <option value="1.6">Stillesiddende + moderat aktivitet i fritiden</option>
+      <option value="1.8">Arbejde hvor jeg går og står meget</option>
+      <option value="2.0">Meget fysisk arbejde (fx tømrer/murer)</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Træning i dag (valgfrit)</h2>
+    <div class="muted">Lægges oveni dagens behov.</div>
+    <div class="row">
+      <div><label>Timer</label><input type="number" inputmode="numeric" id="trainHrs" placeholder="0"></div>
+      <div><label>Minutter</label><input type="number" inputmode="numeric" id="trainMin" placeholder="0"></div>
+    </div>
+    <label>Intensitet</label>
+    <select id="trainInt">
+      <option value="0" selected>Ingen træning</option>
+      <option value="let">Let (fx rolig gåtur)</option>
+      <option value="moderat">Moderat til hård (fx løb, styrke)</option>
+      <option value="hård">Meget hård (fx intervaller, konkurrence)</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Makro-indstilling</h2>
+    <div class="muted">Ved vægttab bevarer højt protein muskelmasse.</div>
+    <div class="row">
+      <div><label>Protein (g/kg)</label><input type="number" inputmode="decimal" step="0.1" id="pProtPerKg" value="2.0"></div>
+      <div><label>Fedt (g/kg)</label><input type="number" inputmode="decimal" step="0.1" id="pFatPerKg" value="0.8"></div>
+    </div>
+    <div class="muted" style="margin-top:6px;">Resten fyldes med kulhydrat.</div>
+    <button class="btn" id="calcBtn">Beregn mit behov</button>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <div class="result">
+      <div class="big"><span id="targetKcal">0</span></div>
+      <div class="unit">kcal i dag</div>
+    </div>
+    <div class="macros">
+      <div class="m"><b id="mP">0</b><span>g protein</span></div>
+      <div class="m"><b id="mC">0</b><span>g kulhydrat</span></div>
+      <div class="m"><b id="mF">0</b><span>g fedt</span></div>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+  </div>
+
+  <div class="warnbox">Vejledende værktøj, ikke lægefaglig rådgivning. Estimater er omtrentlige.</div>
+</div>
+
+<script>
+// ---------- local storage ----------
+var DEF = { sex:'m', age:24, h:178, w:88, dir:'tab', act:'1.3', protPerKg:2.0, fatPerKg:0.8 };
+function load(){
+  try { var s=JSON.parse(localStorage.getItem('kal_profile')||'null'); if(s) return Object.assign({},DEF,s); } catch(e){}
+  return Object.assign({},DEF);
+}
+function saveProfile(p){ try{ localStorage.setItem('kal_profile', JSON.stringify(p)); }catch(e){} }
+
+function fillForm(p){
+  pSex.value=p.sex; pAge.value=p.age; pH.value=p.h; pW.value=p.w;
+  pDir.value=p.dir; pAct.value=p.act; pProtPerKg.value=p.protPerKg; pFatPerKg.value=p.fatPerKg;
+}
+function readForm(){
+  return {
+    sex:pSex.value, age:parseInt(pAge.value)||0, h:parseFloat(pH.value)||0, w:parseFloat(pW.value)||0,
+    dir:pDir.value, act:pAct.value,
+    protPerKg:parseFloat(pProtPerKg.value)||0, fatPerKg:parseFloat(pFatPerKg.value)||0
+  };
+}
+function fmt(n){ return Math.round(n).toLocaleString('da-DK'); }
+
+// ---------- calorie engine (Team Danmarks model) ----------
+function bmr(p){
+  if(p.sex==='m' && p.age>=19 && p.age<=30) return Math.round(14.389*p.w + 3.111*p.h + 117);
+  var base=10*p.w + 6.25*p.h - 5*p.age;
+  return Math.round(p.sex==='m' ? base+5 : base-161);
+}
+var TD_MET={let:3.5, moderat:6.0, 'hård':10.0};
+function trainKcal(p, min, intensity){
+  if(!min || !intensity || intensity==='0') return 0;
+  var met=TD_MET[intensity]||0;
+  return met * p.w * (min/60);
+}
+var TD_GOAL_ADJ=478;
+function goalAdj(dir){ return dir==='oeg'?TD_GOAL_ADJ : dir==='stabil'?0 : -TD_GOAL_ADJ; }
+function computeTarget(p, min, intensity){
+  var b=bmr(p);
+  var general=Math.round(b*parseFloat(p.act));
+  var adj=goalAdj(p.dir);
+  var train=Math.round(trainKcal(p,min,intensity));
+  return { bmr:b, general:general, adj:adj, train:train, target:general+adj+train };
+}
+function macros(p, target){
+  var prot=p.protPerKg*p.w, fat=p.fatPerKg*p.w;
+  var carb=Math.max((target - prot*4 - fat*9)/4, 0);
+  return { p:prot, c:carb, f:fat };
+}
+
+// ---------- run ----------
+document.getElementById('calcBtn').onclick=function(){
+  var p=readForm();
+  saveProfile(p);
+  var min=(parseFloat(trainHrs.value)||0)*60 + (parseFloat(trainMin.value)||0);
+  var intn=trainInt.value;
+  var r=computeTarget(p,min,intn);
+  var m=macros(p,r.target);
+  resultCard.classList.remove('hidden');
+  targetKcal.textContent=fmt(r.target);
+  mP.textContent=fmt(m.p); mC.textContent=fmt(m.c); mF.textContent=fmt(m.f);
+  var goalTxt=p.dir==='oeg'?'vægtøgning +478':p.dir==='stabil'?'vægtstabil ±0':'vægttab −478';
+  breakdown.innerHTML =
+    'BMR '+fmt(r.bmr)+' kcal · PAL ×'+p.act+' = '+fmt(r.general)+' kcal<br>'+
+    goalTxt+' kcal'+(r.train?' · træning +'+fmt(r.train)+' kcal':'')+
+    ' = <b>'+fmt(r.target)+' kcal</b>'+
+    '<br><span style="font-size:11px;">Beregnet efter Team Danmarks energiberegner.</span>';
+  resultCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+};
+
+fillForm(load());
+</script>
+</body>
+</html>
